@@ -9,7 +9,7 @@ import (
 
 var (
 	start = "!$START"
-	end   = "!$END"
+	end = "!$END"
 )
 
 func Markov(data []string) map[string]map[string]int {
