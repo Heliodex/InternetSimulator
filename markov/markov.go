@@ -52,7 +52,6 @@ func FromChain(chain map[string]map[string]int) func(float32) string {
 
 			for currentWord == end {
 				// generate random number, affected by lengthMultiplier
-
 				if rand := rand.Intn(int(100 * lengthMultiplier)); rand < 100 || len(nextWordsTable) == 1 {
 					break
 				}
@@ -60,14 +59,15 @@ func FromChain(chain map[string]map[string]int) func(float32) string {
 				currentWord = weightedRandom(nextWordsTable)
 			}
 		}
+
 		fmt.Println("Generated tweet in", time.Since(startTime))
+
 		return strings.Join(words, " ")
 	}
 }
 
 func Markov(data []string) map[string]map[string]int {
 	// Create a Markov chain from a dataset
-
 	chain := make(map[string]map[string]int)
 	endPart := " " + end
 	startPart := start + " "
@@ -82,6 +82,7 @@ func Markov(data []string) map[string]map[string]int {
 
 		chain[word][wordsArray[i+1]]++
 	}
+
 	fmt.Println("Added words to chain in", time.Since(startTime))
 
 	keys := make([]string, 0, len(chain[start]))

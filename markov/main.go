@@ -15,6 +15,7 @@ func main() {
 		Serialise()
 		return
 	}
+
 	fmt.Println("Starting server...")
 
 	startTime := time.Now()
@@ -33,7 +34,6 @@ func main() {
 			wg.Done()
 		}(v)
 	}
-
 	// wait for all chains to load
 	wg.Add(len(chains))
 	wg.Wait()
@@ -44,14 +44,17 @@ func main() {
 	r.GET("/:chain", func(c *gin.Context) {
 		chainName := c.Param("chain")
 		gen, chainFound := gens[chainName]
+
 		if !chainFound {
 			c.String(404, "Chain not found")
 			return
 		}
+
 		c.String(200, gen(1))
 	})
 	r.GET("/:chain/:multi", func(c *gin.Context) {
 		chainName := c.Param("chain")
+
 		multi, ok := strconv.ParseFloat(c.Param("multi"), 32)
 		if ok != nil {
 			multi = 1
@@ -62,6 +65,7 @@ func main() {
 			c.String(404, "Chain not found")
 			return
 		}
+
 		c.String(200, gen(float32(multi)))
 	})
 	r.Run()

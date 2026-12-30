@@ -22,7 +22,6 @@ func Deserialise(chainName string) map[string]map[string]int {
 	var chain map[string]map[string]int
 
 	err = dec.Decode(&chain)
-
 	if err != nil {
 		log.Fatalln(err)
 	}
@@ -30,21 +29,18 @@ func Deserialise(chainName string) map[string]map[string]int {
 	return chain
 }
 
-func loadTweets() [][]any {
+func loadTweets() (jsonData [][]any) {
 	file, err := os.ReadFile("../data/tweets.json")
 	if err != nil {
 		log.Fatalln(err)
 	}
 
-	var jsonData [][]any
-
 	err = json.Unmarshal(file, &jsonData)
-
 	if err != nil {
 		log.Fatalln(err)
 	}
 
-	return jsonData
+	return
 }
 
 func Serialise() {
@@ -62,6 +58,7 @@ func Serialise() {
 
 		tweetSets["chain"] = append(tweetSets["chain"], stringTweet)
 	}
+
 	fmt.Println("Loaded tweets file")
 	fmt.Println("Loaded", len(tweetSets["chain"]), "tweets")
 	fmt.Println("Loaded", len(tweetSets["chain0"]), "s0tweets")
@@ -74,6 +71,7 @@ func Serialise() {
 	for k, v := range tweetSets {
 		go func(k string, v []string) {
 			chain := Markov(v)
+
 			f, err := os.Create("../data/" + k + ".gob")
 			if err != nil {
 				log.Fatalln(err)
@@ -82,15 +80,15 @@ func Serialise() {
 			defer f.Close()
 
 			enc := gob.NewEncoder(f)
-			err = enc.Encode(chain)
 
+			err = enc.Encode(chain)
 			if err != nil {
 				log.Fatalln(err)
 			}
+
 			wg.Done()
 		}(k, v)
 	}
-
 	// Wait for all chains to load
 	wg.Add(3)
 	wg.Wait()
